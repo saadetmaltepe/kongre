@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>8. Olağan Maltepe Kongresi Davetiyesi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: #1a0505;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Montserrat', sans-serif;
+      padding: 16px;
+    }
+
+    /* Davetiye Kapsayıcı */
+    .invitation-wrapper {
+      position: relative;
+      width: 100%;
+      max-width: 480px;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55);
+    }
+
+    .invitation-wrapper img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    /* "Sayın," yazısının altındaki boşluğa oturan isim alanı */
+    .guest-name {
+      position: absolute;
+      top: 42%;          /* Yazı yukarıda/aşağıda kalırsa burayı değiştirin (aşağıdaki JS'te de aynı oranı güncelleyin) */
+      left: 6%;
+      width: 88%;
+      text-align: center;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: clamp(16px, 5.2vw, 24px);
+      line-height: 1.2;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+      pointer-events: none;
+    }
+
+    /* Alt Konum ve Kaydet Butonları */
+    .actions {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .btn {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 13px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      font-family: 'Montserrat', sans-serif;
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .btn:active {
+      opacity: 0.85;
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
+    .btn-map {
+      background: #ffffff;
+      color: #a80000;
+    }
+
+    .btn-save {
+      background: #c50000;
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="invitation-wrapper">
+    <img id="inviteImg" src="davetiye.jpg" alt="8. Olağan Maltepe Kongresi Davetiyesi">
+    <div class="guest-name" id="guestName">Değerli Hemşehrimiz</div>
+  </div>
+
+  <div class="actions">
+    <a class="btn btn-map" href="https://maps.google.com/?q=Türkan+Saylan+Kültür+Merkezi+Maltepe" target="_blank" rel="noopener">
+      Konumu Aç
+    </a>
+    <button class="btn btn-save" id="saveBtn" onclick="saveInvitation()">
+      Davetiyeyi Kaydet
+    </button>
+  </div>
+
+  <script>
+    // 1. Linkten ?ad= parametresini alıp ekrana yazar
+    const params = new URLSearchParams(window.location.search);
+    const guestNameText = params.get('ad') || 'Değerli Hemşehrimiz';
+    document.getElementById('guestName').textContent = guestNameText;
+
+    // 2. Görsel + İsmi birleştirip galeriye/cihaza kaydeder
+    async function saveInvitation() {
+      const btn = document.getElementById('saveBtn');
+      const originalText = btn.textContent;
+      btn.textContent = 'Hazırlanıyor...';
+      btn.disabled = true;
+
+      try {
+        // Yazı tipinin yüklendiğinden emin ol
+        await document.fonts.ready;
+
+        const img = document.getElementById('inviteImg');
+        const canvas = document.createElement('canvas');
+        canvas.width = img.naturalWidth;
+        canvas.height = img.naturalHeight;
+        const ctx = canvas.getContext('2d');
+
+        // Arka plan görselini çiz
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+        // Davetli ismini görselin üzerine yaz (CSS'teki top: 45.2% ile aynı hiza)
+        const fontSize = Math.round(canvas.width * 0.052);
+        ctx.font = `700 ${fontSize}px 'Montserrat', sans-serif`;
+        ctx.fillStyle = '#ffffff';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.25)';
+        ctx.shadowBlur = 8;
+        ctx.shadowOffsetY = 2;
+
+        const textY = canvas.height * 0.42; // CSS'te top değerini değiştirirseniz burayı da güncelleyin (örn: 0.46)
+        ctx.fillText(guestNameText, canvas.width / 2, textY);
+
+        // Canvas'ı JPEG dosyasına çevir
+        const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.95));
+        const fileName = 'maltepe-kongre-davetiyesi.jpg';
+        const file = new File([blob], fileName, { type: 'image/jpeg' });
+
+        // iPhone / Mobil cihazlarda doğrudan paylaşım (Görseli Kaydet) menüsünü aç
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            files: [file],
+            title: '8. Olağan Maltepe Kongresi Davetiyesi'
+          });
+        } else {
+          // Bilgisayar ve eski tarayıcılarda doğrudan indir
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = fileName;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          URL.revokeObjectURL(url);
+        }
+      } catch (err) {
+        // Kullanıcı paylaşım menüsünü iptal ederse hata verme
+        if (err.name !== 'AbortError') {
+          alert('Kaydetme sırasında bir sorun oluştu. Görsele basılı tutup "Görseli Kaydet" diyebilirsiniz.');
+        }
+      } finally {
+        btn.textContent = originalText;
+        btn.disabled = false;
+      }
+    }
+  </script>
+</body>
+</html>
