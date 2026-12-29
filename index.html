@@ -44,7 +44,7 @@
     /* "Sayın," yazısının altındaki boşluğa oturan isim alanı */
     .guest-name {
       position: absolute;
-      top: 43%;          /* Yazı yukarıda/aşağıda kalırsa burayı değiştirin (aşağıdaki JS'te de aynı oranı güncelleyin) */
+      top: 40.5%;          /* Yazı yukarıda/aşağıda kalırsa burayı değiştirin (aşağıdaki JS'te de aynı oranı güncelleyin) */
       left: 6%;
       width: 88%;
       text-align: center;
@@ -155,7 +155,7 @@
         ctx.shadowBlur = 8;
         ctx.shadowOffsetY = 2;
 
-        const textY = canvas.height * 0.43; // CSS'te top değerini değiştirirseniz burayı da güncelleyin (örn: 0.46)
+        const textY = canvas.height * 0.405; // CSS'te top değerini değiştirirseniz burayı da güncelleyin (örn: 0.46)
         ctx.fillText(guestNameText, canvas.width / 2, textY);
 
         // Canvas'ı JPEG dosyasına çevir
